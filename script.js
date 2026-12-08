@@ -293,6 +293,27 @@
   }
   reducedMotion.addEventListener('change', watchVisit);
   watchVisit();
+  // Contá los clics de salida para el reporte mensual (sin cookies ni datos personales).
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || !navigator.sendBeacon) return;
+    const href = link.href;
+    const destino = href.includes('ig.me/') ? 'consulta'
+      : href.includes('instagram.com') ? 'instagram'
+      : href.includes('google.com/maps') ? 'como-llegar'
+      : href.startsWith(storeBase) ? 'tienda' : '';
+    if (!destino) return;
+    const categoria = link.closest('.category');
+    const zona = categoria ? categoria.querySelector('span').firstChild.textContent.trim()
+      : link.closest('.site-footer') ? 'pie'
+      : link.closest('nav') ? 'menu'
+      : link.closest('.contact-strip') ? 'cierre'
+      : link.closest('#local') ? 'local'
+      : link.closest('#categorias') ? 'categorias'
+      : link.closest('#contacto') ? 'visita' : 'portada';
+    const boton = (zona + ':' + destino).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9:-]/g, '-');
+    navigator.sendBeacon('https://clics.newfrontieria.com/c', JSON.stringify({ s: 'hera', b: boton }));
+  }, true);
   // Restaurá la página al volver desde la tienda con el botón Atrás.
   window.addEventListener('pageshow', () => {
     navigating = false;
